@@ -1,0 +1,25 @@
+name: lint-pack-ci
+
+# Keeps the pack itself honest: every rule's tests (rules/*.yml against tests/*) must pass before
+# a change merges, so a broken pattern never ships to the projects that install this pack.
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+    branches: ['**']
+
+permissions:
+  contents: read
+
+jobs:
+  test-rules:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Run every rule's tests
+        run: |
+          set -euo pipefail
+          python3 -m pip install --quiet semgrep
+          semgrep --test --config rules/ tests/

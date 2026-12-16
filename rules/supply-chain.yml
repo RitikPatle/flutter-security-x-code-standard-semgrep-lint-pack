@@ -1,0 +1,21 @@
+# Dependency supply-chain risk in pubspec.yaml.
+# Run:  semgrep scan --config rules/supply-chain.yml --error
+# Test: semgrep --test --config rules/supply-chain.yml tests/pubspec_supply_chain.yaml
+rules:
+  - id: git-dependency-override
+    languages: [yaml]
+    severity: WARNING
+    message: >-
+      `dependency_overrides` points a package at a git repository instead of a published version.
+      Unlike a pinned pub.dev release, a git ref can change what it serves after you've reviewed
+      it (a moved tag, a force-pushed branch) and isn't covered by pub.dev's own scanning. Pin a
+      full commit SHA if you must use it, document why in a comment, and remove the override
+      before release.
+    patterns:
+      - pattern-inside: |
+          dependency_overrides:
+            ...
+      - pattern: |
+          $PKG:
+            git:
+              ...

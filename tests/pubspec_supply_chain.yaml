@@ -1,0 +1,12 @@
+name: my_app
+dependencies:
+  dio: ^5.0.0
+
+dependency_overrides:
+  # ruleid: git-dependency-override
+  some_pkg:
+    git:
+      url: https://github.com/someone/some_pkg.git
+      ref: main
+  # ok: git-dependency-override
+  other_pkg: ^1.0.0

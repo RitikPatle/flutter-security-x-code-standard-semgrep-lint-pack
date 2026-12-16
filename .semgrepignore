@@ -1,0 +1,2 @@
+# Test fixtures contain the violations on purpose — never flagged as "this repo's own code".
+tests/

@@ -1,0 +1,26 @@
+name: flutter-code-standard
+
+# Installed by flutter-security-x-code-standard-semgrep-lint-pack's install.sh.
+# Runs the pack's rules from __RULES_PATH__ on every push and pull request.
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+    branches: ['**']
+
+permissions:
+  contents: read
+
+jobs:
+  semgrep:
+    runs-on: ubuntu-latest
+    steps:
+      # Pinned to a commit SHA, not a movable tag, so a compromised tag can't change what runs.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Scan with the Flutter code-standard rules
+        run: |
+          set -euo pipefail
+          python3 -m pip install --quiet semgrep
+          semgrep scan --config __RULES_PATH__ --error --metrics=off

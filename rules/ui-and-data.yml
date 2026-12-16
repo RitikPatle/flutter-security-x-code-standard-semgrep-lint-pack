@@ -1,0 +1,49 @@
+# Code-quality rules that turn into real bugs: crashes on bad network data, UI that breaks dark
+# mode. Exclude the theme/palette files where these values are legitimately defined once.
+# Run:  semgrep scan --config rules/ui-and-data.yml --error
+# Test: semgrep --test --config rules/ui-and-data.yml tests/ui_and_data.dart
+rules:
+  - id: bang-on-response-data
+    languages: [dart]
+    severity: ERROR
+    message: >-
+      A non-null assertion (`!`) is used directly on an HTTP response body or a decoded JSON map.
+      The instant the backend omits or renames this field, this throws and crashes the screen.
+      Make the field nullable in the DTO, apply a default in `toEntity()`, and let the UI show a
+      fallback instead of crashing.
+    patterns:
+      - pattern-either:
+          - pattern: $RESP.data!
+          - pattern: $JSON[$K]!
+
+  - id: hardcoded-color-hex
+    languages: [dart]
+    severity: WARNING
+    message: >-
+      A literal `Color(0x…)` is used directly in a widget instead of the theme. It won't adapt
+      when the user switches between light and dark mode. Add it to the theme palette /
+      `ColorScheme` once, and read it from there.
+    pattern-regex: 'Color\(0x[0-9A-Fa-f]{6,8}\)'
+    paths:
+      exclude:
+        - "**/theme/**"
+        - "**/themes/**"
+        - "**/*theme*.dart"
+        - "**/*color*.dart"
+        - "**/*palette*.dart"
+
+  - id: hardcoded-color-name
+    languages: [dart]
+    severity: WARNING
+    message: >-
+      `Colors.<name>` (the fixed Material swatch) is used directly in a widget instead of the
+      theme. It won't adapt when the user switches between light and dark mode. Use the theme
+      palette / `ColorScheme` instead, even if it currently points at the same shade.
+    pattern: Colors.$NAME
+    paths:
+      exclude:
+        - "**/theme/**"
+        - "**/themes/**"
+        - "**/*theme*.dart"
+        - "**/*color*.dart"
+        - "**/*palette*.dart"

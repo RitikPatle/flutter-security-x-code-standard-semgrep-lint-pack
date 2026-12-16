@@ -1,0 +1,32 @@
+# Debug tooling and output that must never reach a release build.
+# Run:  semgrep scan --config rules/production-hygiene.yml --error
+# Test: semgrep --test --config rules/production-hygiene.yml tests/production_hygiene.dart
+rules:
+  - id: print-statement
+    languages: [dart]
+    severity: WARNING
+    message: >-
+      `print()` writes to the device log in release builds too, which can leak request bodies,
+      tokens or internal state to anyone with access to the device logs. Use a debug-only logger
+      (`kDebugMode`) for development output and crash reporting for anything worth keeping in
+      production.
+    pattern: print($X)
+
+  - id: http-inspector-without-debug-guard
+    languages: [dart]
+    severity: ERROR
+    message: >-
+      An HTTP inspector (Alice, Chucker or similar) is wired up without a `kDebugMode` /
+      `kReleaseMode` guard, so it ships in production and lets anyone on the device see request
+      and response bodies, headers and tokens. Wire it only from development/staging entry points,
+      inside a debug-mode check.
+    patterns:
+      - pattern-either:
+          - pattern: $ALICE.addDioInterceptor($D)
+          - pattern: ChuckerFlutter.init($A)
+          - pattern: $DIO.interceptors.add(TalkerDioLogger(...))
+          - pattern: $DIO.interceptors.add(PrettyDioLogger(...))
+      - pattern-not-inside: |
+          if (kDebugMode) { ... }
+      - pattern-not-inside: |
+          if (!kReleaseMode) { ... }

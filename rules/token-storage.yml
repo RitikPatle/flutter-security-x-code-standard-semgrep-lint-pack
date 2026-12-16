@@ -1,0 +1,21 @@
+# Auth tokens and secrets kept the wrong way on-device.
+# Run:  semgrep scan --config rules/token-storage.yml --error
+# Test: semgrep --test --config rules/token-storage.yml tests/token_storage.dart
+rules:
+  - id: token-in-shared-preferences
+    languages: [dart]
+    severity: ERROR
+    message: >-
+      An auth token, refresh token or password is written to shared_preferences. It is plain text
+      on disk, readable on a rooted/jailbroken device and included in local backups. Store tokens
+      and secrets in `flutter_secure_storage` (Keychain / Android Keystore) instead.
+    pattern-regex: '(?i)\.set(String|StringList)\(\s*["''][^"'']*(token|refresh_token|access_token|password|client_secret)[^"'']*["'']'
+
+  - id: insecure-random-for-security-value
+    languages: [dart]
+    severity: ERROR
+    message: >-
+      `Random()` is not cryptographically secure and is predictable enough to brute-force once an
+      attacker knows roughly when it was seeded — it must never generate a token, OTP, nonce or
+      session/reset code. Use `Random.secure()` for anything that guards access.
+    pattern-regex: '(?i)\b\w*(token|otp|nonce|session[Ii]d|verificationCode|resetCode)\w*\s*=[^;]*\bRandom\(\)(?!\.secure)'

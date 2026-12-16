@@ -1,0 +1,26 @@
+# Opening links and rendering remote content safely.
+# Run:  semgrep scan --config rules/webview-and-links.yml --error
+# Test: semgrep --test --config rules/webview-and-links.yml tests/webview_and_links.dart
+rules:
+  - id: canlaunchurl-gate
+    languages: [dart]
+    severity: WARNING
+    message: >-
+      `launchUrl` is gated behind `canLaunchUrl`. On Android 11+, `canLaunchUrl` returns false for
+      apps that haven't declared the target scheme in `<queries>` even when the link would open
+      fine, so this silently blocks working links. Call `launchUrl` directly (it already reports
+      whether it opened something) through one safe-link helper instead of pre-checking.
+    patterns:
+      - pattern-inside: |
+          if (await canLaunchUrl($U)) { ... }
+      - pattern: launchUrl(...)
+
+  - id: webview-unrestricted-javascript
+    languages: [dart]
+    severity: WARNING
+    message: >-
+      The WebView allows unrestricted JavaScript. If the page it loads is ever influenced by user
+      input, a deep link, or an untrusted third party, this is a JavaScript-injection surface.
+      Only use unrestricted mode for content you fully control, and never load untrusted HTML
+      (e.g. from the API) without sanitizing it first.
+    pattern-regex: '(javaScriptMode\s*:|setJavaScriptMode\()\s*JavaScriptMode\.unrestricted'
